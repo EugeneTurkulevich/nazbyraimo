@@ -1,0 +1,38 @@
+/* Віджет для вбудовування (`/embed/…`): без шапки й навігації, прозорий фон, вміст визначає висоту. */
+html.embed,
+html.embed body {
+  background: transparent;
+}
+
+html.embed #root,
+html.embed .app {
+  min-height: 0;
+}
+
+.embed-root {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 6px;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.embed-brand {
+  align-self: center;
+  font-size: 12px;
+  color: var(--text-3);
+  text-decoration: none;
+}
+
+.embed-brand:hover {
+  text-decoration: underline;
+}
+
+.embed-clamp {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  white-space: pre-wrap;
+}

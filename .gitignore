@@ -1,0 +1,61 @@
+# OS
+.DS_Store
+Thumbs.db
+
+# Editors / IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Dependencies / build
+node_modules/
+dist/
+build/
+.cache/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Env / secrets
+.env
+.env.*
+!.env.example
+# Параметри функцій без секретів (див. docs/DEPLOY.md)
+!functions/.env.nazbyraimo
+
+# Logs
+*.log
+npm-debug.log*
+
+# Firebase
+.firebase/
+firebase-debug.log
+
+# Claude Code local
+.claude/settings.local.json
+graphify-out/
+
+# Firebase: локальні секрети емулятора, ключі сервісних акаунтів, значення параметрів функцій
+functions/.secret.local
+functions/.env.local
+*-firebase-adminsdk-*.json
+serviceAccount*.json
+firestore-debug.log
+ui-debug.log
+
+# Скриншоти UI-перевірки
+.shots/
+web/.env.local
+
+# harness: черги проєкту — стан сесії однієї машини, не історія
+.specify/queue/warden.lock
+.specify/queue/warden.lock.*
+.specify/queue/warden.released
+.specify/queue/deploy-after-wave
+.specify/queue/heartbeat/
+.specify/queue/progress/*-msg.txt
+.specify/queue/progress/*.log

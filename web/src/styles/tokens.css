@@ -1,0 +1,120 @@
+/* Дизайн-токени. Тема береться з налаштувань системи користувача (prefers-color-scheme). */
+:root {
+  color-scheme: light dark;
+
+  --bg: #f4f6fa;
+  --surface: #ffffff;
+  --surface-2: #eef1f7;
+  --surface-3: #e3e8f1;
+  --text: #0e1522;
+  --text-2: #4a5568;
+  --text-3: #7a8699;
+  --border: #e2e7ef;
+  --overlay: rgba(10, 16, 28, 0.5);
+
+  --primary: #2f6bff;
+  --primary-strong: #1f52d6;
+  --primary-soft: #e6eeff;
+  --on-primary: #ffffff;
+  --accent: #ffc83d;
+  --accent-soft: #fff4d1;
+
+  --success: #12a05c;
+  --success-soft: #def5e8;
+  --warning: #c77d00;
+  --warning-soft: #fff1d0;
+  --danger: #e0384a;
+  --danger-soft: #fde6e9;
+
+  --gradient: linear-gradient(135deg, #2f6bff 0%, #7a4dff 100%);
+  --gradient-soft: linear-gradient(135deg, #e6eeff 0%, #efe8ff 100%);
+
+  --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05), 0 1px 3px rgba(15, 23, 42, 0.07);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+  --shadow-lg: 0 20px 56px rgba(15, 23, 42, 0.18);
+  --shadow-primary: 0 8px 22px rgba(47, 107, 255, 0.32);
+
+  --radius: 20px;
+  --radius-md: 16px;
+  --radius-sm: 12px;
+
+  --font: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+/* Темна тема: за налаштуванням системи, якщо не задано `data-theme` (віджет для вбудовування задає його параметром `?theme=`). */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0b0f16;
+    --surface: #131a24;
+    --surface-2: #1b2431;
+    --surface-3: #263243;
+    --text: #e9eef6;
+    --text-2: #aab6c7;
+    --text-3: #7a889c;
+    --border: #243040;
+    --overlay: rgba(0, 0, 0, 0.62);
+
+    --primary: #5b8aff;
+    --primary-strong: #7aa0ff;
+    --primary-soft: #1b2a4d;
+    --accent: #ffcf52;
+    --accent-soft: #3a3014;
+
+    --success: #3ecf8a;
+    --success-soft: #11332a;
+    --warning: #f0b04a;
+    --warning-soft: #3a2c10;
+    --danger: #ff6b7a;
+    --danger-soft: #3a1820;
+
+    --gradient: linear-gradient(135deg, #3f78ff 0%, #8a5cff 100%);
+    --gradient-soft: linear-gradient(135deg, #172544 0%, #241b45 100%);
+
+    --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+    --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.6);
+    --shadow-primary: 0 8px 24px rgba(63, 120, 255, 0.35);
+  }
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #0b0f16;
+  --surface: #131a24;
+  --surface-2: #1b2431;
+  --surface-3: #263243;
+  --text: #e9eef6;
+  --text-2: #aab6c7;
+  --text-3: #7a889c;
+  --border: #243040;
+  --overlay: rgba(0, 0, 0, 0.62);
+
+  --primary: #5b8aff;
+  --primary-strong: #7aa0ff;
+  --primary-soft: #1b2a4d;
+  --accent: #ffcf52;
+  --accent-soft: #3a3014;
+
+  --success: #3ecf8a;
+  --success-soft: #11332a;
+  --warning: #f0b04a;
+  --warning-soft: #3a2c10;
+  --danger: #ff6b7a;
+  --danger-soft: #3a1820;
+
+  --gradient: linear-gradient(135deg, #3f78ff 0%, #8a5cff 100%);
+  --gradient-soft: linear-gradient(135deg, #172544 0%, #241b45 100%);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 20px 56px rgba(0, 0, 0, 0.6);
+  --shadow-primary: 0 8px 24px rgba(63, 120, 255, 0.35);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}

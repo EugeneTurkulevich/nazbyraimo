@@ -1,0 +1,28 @@
+# Контейнер перевірок. Запуск лише через harness: h-run check-unit | check-emu | check-smoke | check-ui | check-all.
+# Імʼя збігається з "project" у .claude/harness.json: так усі worktree ділять один образ і томи.
+name: zbyraika
+
+services:
+  check:
+    profiles: ["check"]
+    image: zbyraika-check:${ZBYRAIKA_IMAGE_TAG:-local}
+    build:
+      context: .
+      dockerfile: Dockerfile.check
+      args:
+        FIREBASE_TOOLS_VERSION: ${FIREBASE_TOOLS_VERSION:-}
+        PLAYWRIGHT_VERSION: ${PLAYWRIGHT_VERSION:-}
+    init: true
+    working_dir: /app
+    # Портів назовні нема: кілька прогонів і чужі емулятори на хості не заважають одне одному.
+    volumes:
+      - .:/src:ro
+      - ./.shots:/app/.shots
+      - check_node_modules:/app/node_modules
+      - check_functions_node_modules:/app/functions/node_modules
+    environment:
+      - ZBYRAIKA_IMAGE_TAG
+
+volumes:
+  check_node_modules:
+  check_functions_node_modules:

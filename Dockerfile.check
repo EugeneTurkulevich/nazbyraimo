@@ -1,0 +1,23 @@
+# Образ перевірок (h-run check-*): Node 22, JRE для емуляторів Firebase, Chromium для сценарію UI.
+# Версії firebase-tools і playwright-core передає scripts/harness/docker-run.sh з package-lock.json: JAR-и емуляторів і браузер
+# лежать в образі саме ті, яких чекають пакети з node_modules, тож під час прогону нічого не докачується.
+FROM node:22-bookworm-slim
+
+# firebase-tools 15 вимагає Java 21+, у bookworm лише 17.
+COPY --from=eclipse-temurin:21-jre /opt/java/openjdk /opt/java/openjdk
+ENV JAVA_HOME=/opt/java/openjdk
+ENV PATH="${JAVA_HOME}/bin:${PATH}"
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+
+ARG FIREBASE_TOOLS_VERSION
+RUN npx -y "firebase-tools@${FIREBASE_TOOLS_VERSION}" setup:emulators:firestore && npm cache clean --force && rm -rf /root/.npm/_npx
+
+ARG PLAYWRIGHT_VERSION
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/pw-browsers
+RUN npx -y "playwright-core@${PLAYWRIGHT_VERSION}" install --with-deps --no-shell chromium \
+    && ln -s "$(find /opt/pw-browsers -type f -name chrome | head -1)" /usr/local/bin/chromium \
+    && chromium --version \
+    && npm cache clean --force && rm -rf /root/.npm/_npx /var/lib/apt/lists/*
+ENV CHROMIUM_PATH=/usr/local/bin/chromium
+
+WORKDIR /app

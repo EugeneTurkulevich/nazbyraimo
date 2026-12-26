@@ -1,0 +1,55 @@
+{
+  "project": "zbyraika",
+  "main_branch": "main",
+  "harness": { "verified": "0.28.2" },
+  "commands": {
+    "check-unit": {
+      "run": "bash scripts/harness/docker-run.sh unit",
+      "cost": "cpu:2,docker:3,shared:zbyraika-deps",
+      "cache": true, "timeout_min": 15, "wait_min": 30,
+      "setup": { "run": "bash scripts/harness/docker-run.sh deps", "lock": "excl:zbyraika-deps", "key": ["package-lock.json", "Dockerfile.check"], "timeout_min": 20 }
+    },
+    "check-emu": {
+      "run": "bash scripts/harness/docker-run.sh emu",
+      "cost": "cpu:2,docker:3,shared:zbyraika-deps",
+      "cache": true, "timeout_min": 15, "wait_min": 30,
+      "setup": { "run": "bash scripts/harness/docker-run.sh deps", "lock": "excl:zbyraika-deps", "key": ["package-lock.json", "Dockerfile.check"], "timeout_min": 20 }
+    },
+    "check-smoke": {
+      "run": "bash scripts/harness/docker-run.sh smoke",
+      "cost": "cpu:2,docker:3,shared:zbyraika-deps",
+      "cache": true, "timeout_min": 15, "wait_min": 30,
+      "setup": { "run": "bash scripts/harness/docker-run.sh deps", "lock": "excl:zbyraika-deps", "key": ["package-lock.json", "Dockerfile.check"], "timeout_min": 20 }
+    },
+    "check-ui": {
+      "run": "bash scripts/harness/docker-run.sh ui",
+      "cost": "cpu:2,docker:4,shared:zbyraika-deps",
+      "cache": true, "timeout_min": 20, "wait_min": 30,
+      "setup": { "run": "bash scripts/harness/docker-run.sh deps", "lock": "excl:zbyraika-deps", "key": ["package-lock.json", "Dockerfile.check"], "timeout_min": 20 }
+    },
+    "check-all": { "run": "bash scripts/harness/check-all.sh", "cost": "target:zbyraika-check-all", "timeout_min": 75, "wait_min": 30 }
+  },
+  "guard": [
+    { "pattern": "^\\s*(npx\\s+)?firebase\\s+deploy\\b", "message": "Голий firebase deploy заборонено: без прод-змінних збірка web зламає сайт. Деплой лише за прямою командою власника: npm run deploy:prod (docs/DEPLOY.md)." },
+    { "pattern": "^\\s*npm run deploy(?![:\\w-])", "message": "Це голий firebase deploy. Деплой лише за прямою командою власника: npm run deploy:prod (docs/DEPLOY.md)." },
+    { "pattern": "^\\s*npm run test:rules\\b", "use": "check-emu" },
+    { "pattern": "^\\s*npm run smoke\\b", "use": "check-smoke" },
+    { "pattern": "^\\s*npm run shots\\b", "use": "check-ui" },
+    { "pattern": "^\\s*((npx\\s+)?firebase\\s+emulators:|npm run emulators\\b)", "message": "Емулятори й Java на хості заборонені, лише Docker: h-run check-emu | check-smoke | check-ui." },
+    { "pattern": "^\\s*(bash\\s+)?(\\./)?scripts/harness/\\S+\\.sh\\b", "message": "Скрипти контейнера напряму заборонено (без черги, кешу й залежностей): h-run check-unit | check-emu | check-smoke | check-ui | check-all." },
+    { "pattern": "^\\s*(npm (run )?test|npm run (typecheck|build)|npx (vitest|tsc))\\b", "use": "check-unit" }
+  ],
+  "paths": {
+    "tooling": [".claude", ".github", ".gitignore"]
+  },
+  "gate": {
+    "rules": [
+      { "when": "docs-only", "run": "check-unit" },
+      { "when": "any", "run": "check-all" }
+    ],
+    "full": "check-all",
+    "wait_budget_s": 540
+  },
+  "junior": { "prologue": ["CLAUDE.md"], "model": "sonnet", "no_push": true },
+  "flow": { "integrate": "pr", "remote": "origin" }
+}

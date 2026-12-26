@@ -1,0 +1,149 @@
+rules_version = '2';
+
+// Модель доступу: docs/ARCHITECTURE.md, розділи 4 і 10.
+//  - Клієнти ЛИШЕ читають; усі зміни йдуть через Cloud Functions (Admin SDK обходить правила).
+//  - Єдиний клієнтський запис - власний профіль users/{uid}.
+//  - Рівні видимості реалізовані окремими проєкціями (views/*): те, що приховано,
+//    фізично відсутнє в документі, який читач може отримати.
+//  - ownerUid денормалізований у кожен документ, тож перевірка власника не потребує
+//    get() (виклики get()/exists() у правилах тарифікуються як читання).
+//  - Запити власника повинні мати where('ownerUid', '==', uid).
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isSuperAdmin() {
+      return signedIn() && request.auth.token.admin == true;
+    }
+
+    function isOwner() {
+      return signedIn() && resource.data.ownerUid == request.auth.uid;
+    }
+
+    function isSelf(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    function validProfile() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['displayName', 'nick', 'createdAt', 'updatedAt'])
+        && d.displayName is string && d.displayName.size() <= 80
+        && d.createdAt is int && d.updatedAt is int;
+    }
+
+    // Нік профілю веде лише сервер (функція profileNickSet): клієнт його не створює й не змінює.
+    function sameNick() {
+      return request.resource.data.get('nick', null) == resource.data.get('nick', null);
+    }
+
+    // ---------- Профіль користувача ----------
+    match /users/{uid} {
+      allow get: if isSelf(uid);
+      allow create: if isSelf(uid) && validProfile() && !('nick' in request.resource.data);
+      allow update: if isSelf(uid) && validProfile() && sameNick()
+        && request.resource.data.createdAt == resource.data.createdAt;
+
+      // Збори, у яких користувач учасник (пишуть лише функції).
+      match /memberships/{fid} {
+        allow get, list: if isSelf(uid);
+      }
+
+      // Товариства, у яких користувач учасник, і його вхідний ящик (пишуть лише функції).
+      match /societies/{sid} {
+        allow get, list: if isSelf(uid);
+      }
+      match /inbox/{id} {
+        allow get, list: if isSelf(uid);
+      }
+    }
+
+    // ---------- Товариство: читають лише його учасники (пишуть лише функції) ----------
+    // societyInvites закрито повністю: токени бачить тільки сервер.
+    match /societies/{sid} {
+      allow get, list: if signedIn() && request.auth.uid in resource.data.memberUids;
+
+      // Покупки, борги, реєстр і запити повернення (розділ 18) та голосування (розділ 19): лише ті, кого стосується
+      // запис (`viewerUids`). Запити клієнта мають містити where('viewerUids', 'array-contains', uid). Пишуть лише функції.
+      match /{collection}/{id} {
+        allow get, list: if signedIn() && collection in ['purchases', 'debts', 'ledger', 'settlements', 'votes']
+          && request.auth.uid in resource.data.viewerUids;
+      }
+    }
+
+    // ---------- Збір ----------
+    match /fundraisers/{fid} {
+      // Адмін-документ: власник або суперадмін.
+      allow get, list: if isOwner() || isSuperAdmin();
+
+      match /views/{viewId} {
+        // Публічна проєкція: будь-хто, лише get (без list).
+        allow get: if viewId == 'public';
+        // Проєкція для учасників: власник, суперадмін або учасник збору.
+        allow get: if viewId == 'participants' && signedIn() && (
+          resource.data.ownerUid == request.auth.uid
+          || isSuperAdmin()
+          || exists(/databases/$(database)/documents/fundraisers/$(fid)/members/$(request.auth.uid))
+        );
+      }
+
+      match /payments/{id} {
+        allow get, list: if isOwner() || isSuperAdmin();
+      }
+      match /expenses/{id} {
+        allow get, list: if isOwner() || isSuperAdmin();
+      }
+      match /bankItems/{id} {
+        allow get, list: if isOwner() || isSuperAdmin();
+      }
+      match /journal/{id} {
+        allow get, list: if isOwner() || isSuperAdmin();
+      }
+      match /members/{uid} {
+        allow get: if isSelf(uid) || isOwner() || isSuperAdmin();
+        allow list: if isOwner() || isSuperAdmin();
+      }
+      // Голосування у зборі зі списком (розділ 19): автор і ті, хто голосує через акаунт (`viewerUids`).
+      match /votes/{id} {
+        allow get, list: if signedIn() && request.auth.uid in resource.data.viewerUids;
+      }
+      // private/* та все інше: заборонено (лише сервер).
+    }
+
+    // ---------- Колекція зборів ----------
+    match /collections/{cid} {
+      allow get, list: if isOwner() || isSuperAdmin();
+      match /views/{viewId} {
+        allow get: if viewId == 'public';
+      }
+      // Операції банки колекції («нерозібране»): лише власник; пишуть функції.
+      match /bankItems/{id} {
+        allow get, list: if isOwner();
+      }
+    }
+
+    // ---------- Збережені списки людей (пишуть лише функції) ----------
+    match /peopleLists/{id} {
+      allow get, list: if isOwner();
+    }
+
+    // ---------- Внески на кілька зборів (пишуть лише функції) ----------
+    match /contributions/{id} {
+      allow get, list: if isOwner();
+    }
+
+    // ---------- Чеки: публічно лише сума й дата ----------
+    match /receipts/{code} {
+      allow get: if true;
+    }
+
+    // ---------- Скарги ----------
+    match /reports/{id} {
+      allow get, list: if isSuperAdmin();
+    }
+
+    // Усе інше (receiptLinks, secrets, activeJars, ...) закрите за замовчуванням.
+  }
+}

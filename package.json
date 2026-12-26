@@ -1,0 +1,33 @@
+{
+  "name": "zbyraika",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Платформа для організації зборів і відстеження їх результатів",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "shared",
+    "functions",
+    "web"
+  ],
+  "scripts": {
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "test:rules": "firebase emulators:exec --only firestore --project demo-zbyraika \"npm --prefix functions run test:emulator\"",
+    "build": "npm run build -w functions && npm run build -w web",
+    "emulators": "npm run build -w functions && firebase emulators:start --project demo-zbyraika",
+    "dev:web": "npm run dev -w web",
+    "deploy": "firebase deploy",
+    "deploy:prod": "node scripts/deploy.mjs",
+    "admin:grant": "node scripts/grant-admin.mjs",
+    "smoke": "npm run build -w functions && firebase emulators:exec --only auth,functions,firestore --project demo-zbyraika \"node scripts/smoke-emulator.mjs\"",
+    "icons": "node scripts/make-icons.mjs",
+    "shots": "npm run build -w functions && npm run build -w web && firebase emulators:exec --only auth,functions,firestore --project demo-zbyraika \"node scripts/screenshots.mjs\""
+  },
+  "devDependencies": {
+    "firebase-tools": "^15.33.0",
+    "typescript": "^7.0.2",
+    "playwright-core": "^1.64.0"
+  }
+}
