@@ -6,8 +6,6 @@
 
 Дах у під'їзді, кава в офісі, ремонт спільного авто чи похід у кіно на компанію.
 
-[**Відкрити застосунок →**](https://nazbyraimo.web.app)
-
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![React](https://img.shields.io/badge/React-PWA-61dafb?logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-3178c6?logo=typescript&logoColor=white)
